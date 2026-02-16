@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pihole
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pihole
+  template:
+    metadata:
+      labels:
+        app: pihole
+    spec:
+      containers:
+        - name: pihole
+          image: pihole/pihole:latest
+          env:
+            - name: ServerIP
+              value: "10.43.0.1"   # placeholder, ændres senere
+            - name: DNS1
+              value: "unbound.default.svc.cluster.local"
+            - name: ADMINACCOUNT
+              valueFrom:
+                secretKeyRef:
+                  name: pihole-secret
+                  key: ADMINNAME
+            - name: WEBPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pihole-secret
+                  key: WEBPASSWORD
+          ports:
+            - containerPort: 53
+              protocol: UDP
+            - containerPort: 53
+              protocol: TCP
+            - containerPort: 80
+              protocol: TCP
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
